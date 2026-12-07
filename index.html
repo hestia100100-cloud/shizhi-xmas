@@ -150,7 +150,7 @@ main{padding:4px max(2vw,12px) 40px}
 #ytwrap.on,#mp4.on{visibility:visible}
 #ytwrap iframe{width:100%;height:100%;border:0}
 #mp4{width:calc(100% - var(--cw)*.07);height:calc(100% - var(--cw)*.07);object-fit:cover}
-#reveal{position:absolute;inset:0;z-index:6;display:grid;place-content:center;text-align:center;pointer-events:none;opacity:0}
+#reveal{position:absolute;inset:0;z-index:6;display:grid;place-content:center;text-align:center;color:#fff;pointer-events:none;opacity:0}
 #reveal.on{opacity:1}
 #reveal .pre{font-weight:900;font-size:calc(var(--cw)*.1);text-shadow:3px 3px 0 var(--line)}
 #reveal .n{font-family:"Archivo Black";font-size:calc(var(--cw)*.5);line-height:.95;color:var(--gold);-webkit-text-stroke:calc(var(--cw)*.012) var(--line);text-shadow:calc(var(--cw)*.025) calc(var(--cw)*.025) 0 var(--line)}
@@ -621,7 +621,7 @@ function reveal(num,test,my,silent){
   if(!silent)ding();
   const rv=$('reveal');
   const conf=Array.from({length:26},(_,k)=>{const a=k/26*Math.PI*2,d=120+Math.random()*180;
-    return `<i class="cf" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${Math.random()*720}deg;background:${BG[k%5]}"></i>`}).join('');
+    return `<i class="cf" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${Math.random()*720}deg;background:${['#c0485a','#e6b04a','#7fb8a0','#8f95e0','#fffaf2'][k%5]}"></i>`}).join('');
   rv.innerHTML=test
     ?`<div class="pre">試播完成</div><div class="n">??</div><div class="post">號禮物</div><div class="note">試播不消耗籤號</div>${conf}`
     :`<div class="pre">抽到</div><div class="n">${pad(num)}</div><div class="post">號禮物</div>${conf}`;
