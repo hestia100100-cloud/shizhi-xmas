@@ -444,7 +444,7 @@ function renderLog(){
 }
 function layout(){
   if(!state)return;
-  const n=state.n, mob=innerWidth<600, pad=Math.max(innerWidth*.02,12), W=innerWidth-2*pad;
+  const n=state.n, mob=innerWidth<600, pad=innerWidth>=900?innerWidth*.13:Math.max(innerWidth*.02,12), W=innerWidth-2*pad;
   const gap=mob?10:Math.round(Math.min(20,Math.max(12,innerWidth/100)));
   const hTop=document.querySelector('header').offsetHeight+($('logBox').hidden?0:$('logBox').offsetHeight+10)+48, H=innerHeight-hTop;
   const zoom=+(store.get(ZKEY)||1)||1;
