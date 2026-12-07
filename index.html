@@ -128,7 +128,7 @@ main{padding:4px max(2vw,12px) 40px}
 .face-art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tag{position:absolute;left:7%;bottom:5%;font-weight:700;font-size:calc(var(--cw,180px)*.07);color:var(--ink);background:rgba(255,250,242,.88);border-radius:999px;padding:0 .7em;line-height:1.7}
 .hint{position:absolute;left:5%;right:5%;bottom:4.5%;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:center;font-weight:900;font-size:calc(var(--cw,180px)*var(--hs,.16));line-height:1.18;color:var(--ink);background:rgba(255,250,242,.96);border-radius:calc(var(--cw,180px)*.05);padding:.3em .35em;box-shadow:0 4px 12px rgba(30,24,70,.3);word-break:break-all}
-.face-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.face-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.face-photo.fit{object-fit:contain;background:#fff}
 .alldone{text-align:center;font-size:clamp(22px,3vw,36px);font-weight:900;color:var(--rose);margin:0 0 12px;text-shadow:0 2px 0 #fff}
 </style>
 <div id="logBox" hidden><ol id="logList"></ol><p class="empty" id="logEmpty">還沒有人抽。</p></div>
@@ -284,11 +284,11 @@ main{padding:4px max(2vw,12px) 40px}
    ============================================================ */
 const CARD_LIST = `
 努那     | https://www.youtube.com/watch?v=o6KvKuSviA0 | 46 | 71 | 今年最想聽到的一句/努那～/（音樂下） | img/card01-cats.jpg
-有空嗎   | | | |
+     | https://www.youtube.com/watch?v=SNnWYrAtYBM | 651 | 668 | | img/card02-sick.jpg#fit
 我快到了 | | | |
 `;
 /* ↑ 卡片清單：一行一張卡，照卡片位置排（第 1 行＝第 1 張卡）。
-   格式：提示詞 | YouTube 網址或 MP4 路徑 | 開始秒數 | 結束秒數 | 備用字幕（用 / 分三段） | 封面圖片（選填，例如 img/xxx.jpg）
+   格式：提示詞 | YouTube 網址或 MP4 路徑 | 開始秒數 | 結束秒數 | 備用字幕（用 / 分三段） | 封面圖片（選填，例如 img/xxx.jpg；結尾加 #fit 代表整張完整顯示不裁切）
    - 提示詞會大大印在卡片正面；空著就只顯示圖案。
    - 網址空著，或影片播不了，就播內建迷因動畫（有填備用字幕就用你的字幕）。
    - 沒填結束秒數，預設從開始秒數播 15 秒。
@@ -419,7 +419,7 @@ function faceHTML(i,ctx='s'){
   const cols=OK_COL[t], v=cols[(i*7+m)%cols.length];
   const hint=(cardCfg[i]||{}).hint, pic=((cardCfg[i]||{}).img||'').trim(), mo=motif(m,p,v);
   const tagHTML=hint?`<span class="hint" style="--hs:${hintSize(hint)}">${esc(hint)}</span>`:`<span class="tag">${MOTIF[m]}</span>`;
-  if(pic)return `<img class="face-photo" src="${esc(pic)}" alt="" draggable="false" onerror="this.remove()">${tagHTML}`;
+  if(pic)return `<img class="face-photo${/#fit$/.test(pic)?' fit':''}" src="${esc(pic.replace(/#fit$/,''))}" alt="" draggable="false" onerror="this.remove()">${hint?tagHTML:''}`;
   const flakes=Array.from({length:14},(_,k)=>{const x=(k*37+i*13)%118+1,y=(k*53+i*29)%150+4,r=(k%3)*.5+.7;return `<circle cx="${x}" cy="${y}" r="${r}"/>`}).join('');
   const pos=hint?'translate(9 2) scale(.85)':'translate(0 12)';
   return `<svg class="face-art" viewBox="0 0 120 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${lg(p+'bg',[th.a,th.b])}<radialGradient id="${p}gl"><stop offset="0" stop-color="${th.glow}" stop-opacity=".55"/><stop offset="1" stop-color="${th.glow}" stop-opacity="0"/></radialGradient><filter id="${p}sh" x="-25%" y="-20%" width="150%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="3.2" flood-color="#1a1030" flood-opacity=".38"/></filter>${mo.d}</defs>
