@@ -519,18 +519,25 @@ function ytId(u){
 function loadYT(){
   if(yt.state!=='idle')return;
   yt.state='loading';
-  window.onYouTubeIframeAPIReady=()=>{
+  window.ytApi(()=>{
     try{
       yt.player=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,controls:0,rel:0,disablekb:1,iv_load_policy:3,fs:0},
         events:{onReady:()=>{yt.ready=true;yt.state='ready'},
                 onStateChange:e=>yt.on&&yt.on('state',e.data),
                 onError:e=>yt.on&&yt.on('error',e.data)}});
     }catch(e){yt.state='broken'}
-  };
-  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
-  s.onerror=()=>{yt.state='broken'};document.head.appendChild(s);
+  },()=>{yt.state='broken'});
   setTimeout(()=>{if(!yt.ready)yt.state='broken'},7000);
 }
+/* YouTube API 只載一次，卡片影片和背景音樂共用 */
+window.ytApi=function(cb,fail){
+  if(window.YT&&YT.Player)return cb();
+  const q=window.__ytq=window.__ytq||[];q.push(cb);
+  if(window.__ytLoading)return;window.__ytLoading=1;
+  window.onYouTubeIframeAPIReady=()=>q.splice(0).forEach(f=>f());
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{window.__ytLoading=0;fail&&fail()};document.head.appendChild(s);
+};
 function waitPlayer(ms){return new Promise(res=>{const t0=Date.now();(function chk(){
   if(yt.ready)return res(yt.player);if(yt.state==='broken'||Date.now()-t0>ms)return res(null);setTimeout(chk,120)})()})}
 function stopMedia(){
@@ -856,6 +863,40 @@ $('dmTest').onclick=()=>burst(Array.from({length:10},()=>EM[Math.floor(Math.rand
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dmQR').hidden=true});
 paint();listen();
 window.__dm={pop,burst,parse};
+}
+</script>
+
+<!-- ================= 背景音樂（拆禮物時播） ================= -->
+<style>
+#bgm{position:fixed;left:14px;bottom:14px;z-index:70;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--line);border-radius:999px;padding:8px 16px 8px 10px;font:900 15px/1 "Noto Sans TC",system-ui,sans-serif;color:var(--line);box-shadow:0 8px 24px rgba(42,40,80,.3);cursor:pointer}
+#bgm .ic{width:34px;height:34px;border-radius:50%;background:var(--rose);color:#fff;display:grid;place-items:center;font-size:15px}
+#bgm.on .ic{background:var(--pine)}
+#bgm.on .note{display:inline-block;animation:bgmBob 1s ease-in-out infinite}
+@keyframes bgmBob{50%{transform:translateY(-3px) rotate(-8deg)}}
+#bgmBox{position:fixed;left:-10000px;top:0;width:200px;height:200px;pointer-events:none}
+</style>
+<div id="bgmBox" aria-hidden="true"><div id="bgmYT"></div></div>
+<button id="bgm" type="button" title="播放／暫停背景音樂"><span class="ic">▶</span><span><span class="note">🎵</span> 背景音樂</span></button>
+<script>
+{
+/* 背景音樂：只有聲音、可以播放／暫停。抽卡影片播放時自動先停，影片結束後接著播 */
+const BGM_URL='https://www.youtube.com/watch?v=Wt0esjIaBrc', BGM_VOL=70;
+const id=(BGM_URL.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)||[])[1];
+const btn=document.getElementById('bgm'), ic=btn.querySelector('.ic');
+let p=null, ready=false, want=false, ducked=false, playing=false;
+const paint=()=>{btn.classList.toggle('on',playing);ic.textContent=playing?'❚❚':'▶';btn.setAttribute('aria-pressed',playing)};
+window.ytApi(()=>{
+  p=new YT.Player('bgmYT',{width:200,height:200,videoId:id,
+    playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,loop:1,playlist:id,iv_load_policy:3,fs:0},
+    events:{onReady:()=>{ready=true;p.setVolume(BGM_VOL);if(want&&!ducked)p.playVideo()},
+            onStateChange:e=>{playing=e.data===1||e.data===3;if(e.data===0&&want)p.playVideo();paint()}}});
+},()=>{btn.title='YouTube 載入失敗，背景音樂無法播放'});
+const sync=()=>{if(!ready)return;try{want&&!ducked?(p.unMute(),p.playVideo()):p.pauseVideo()}catch(e){}};
+btn.onclick=()=>{want=!want;playing=want&&!ducked;paint();sync()};
+/* 抽卡影片（YouTube 或 MP4）出現時先暫停，消失後恢復 */
+const media=[document.getElementById('ytwrap'),document.getElementById('mp4')];
+new MutationObserver(()=>{const d=media.some(m=>m&&m.classList.contains('on'));if(d!==ducked){ducked=d;sync()}})
+  .observe(document.getElementById('stage'),{subtree:true,attributes:true,attributeFilter:['class']});
 }
 </script>
 </body>
