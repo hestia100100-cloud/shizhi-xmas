@@ -9,6 +9,7 @@ window.DANMAKU = {
   emojis: ['🎁', '😂', '🔥', '👏', '❤️', '🤯', '🎄', '🥹',
     { id: 'ybsg', img: 'img/emoji-ybsg.png', label: 'やばすぎ YBSG' },
     { id: 'bjf', img: 'img/emoji-bjf.png', label: 'ㄅ級分' },
-    { id: '67', img: 'img/emoji-67.png', label: '67' }
+    { id: '67', img: 'img/emoji-67.png', label: '67' },
+    { id: 'xmas', img: 'img/emoji-xmas.png', label: 'Merry Christmas' }
   ]
 };
