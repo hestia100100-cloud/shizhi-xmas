@@ -1,9 +1,12 @@
 /* 彈幕設定：投影頁（index.html）和手機頁（send.html）共用
-   - topic：ntfy.sh 上的頻道名稱，取一個別人猜不到的，兩頁一定要一樣
+   - firebase：Firebase Realtime Database 的網址（https://xxx.firebasedatabase.app）
+     有填就走 Firebase（不怕塞車）；留空就退回 ntfy.sh
+   - topic：ntfy.sh 上的頻道名稱（備用），取一個別人猜不到的
    - emojis：手機上能按的 emoji，也是投影頁唯一會顯示的 emoji（其他一律忽略）
      也可以放圖片貼圖：{ id: '英文代號', img: 'img/檔名.png', label: '說明' }，傳送時用 :代號:
-   之後要換成 Firebase，只要改這個檔和兩頁裡的 send/listen 兩個小函式。 */
+*/
 window.DANMAKU = {
+  firebase: '',
   server: 'https://ntfy.sh',
   topic: 'shizhi-xmas-2026-ehAUelx9Hy0',
   emojis: ['🎁', '😂', '🔥', '👏', '❤️', '🤯', '🎄', '🥹',

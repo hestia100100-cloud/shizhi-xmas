@@ -828,7 +828,19 @@ function burst(list){list.forEach((e,k)=>setTimeout(()=>pop(e),k*130+Math.random
 /* 接收：ntfy.sh 的 SSE 串流（EventSource 斷線會自己重連） */
 function stat(t,c){$('dmStat').textContent=t;$('dmDot').style.background=c}
 function listen(){
-  if(!D.topic||!window.EventSource){stat('這個瀏覽器不支援即時彈幕','#c0485a');return}
+  if(!window.EventSource){stat('這個瀏覽器不支援即時彈幕','#c0485a');return}
+  const FB=(D.firebase||'').replace(/\/+$/,'');
+  if(FB){ /* Firebase Realtime Database：REST 串流，put/patch 事件 */
+    const es=new EventSource(`${FB}/dm.json`);
+    es.onopen=()=>stat('已連線（Firebase），可以開始丟了','#3aa76d');
+    es.onerror=()=>stat('連線中斷，自動重連中…','#e6b04a');
+    es.addEventListener('put',ev=>{try{const d=JSON.parse(ev.data);
+      if(d.path==='/')return; /* 一連上時收到的是舊資料，跳過 */
+      if(d.data&&d.data.m)burst(parse(d.data.m))}catch(e){}});
+    es.addEventListener('cancel',()=>stat('資料庫拒絕讀取，請檢查規則','#c0485a'));
+    return;
+  }
+  if(!D.topic){stat('還沒設定彈幕頻道','#c0485a');return}
   const es=new EventSource(`${D.server}/${D.topic}/sse`);
   es.onopen=()=>stat('已連線，可以開始丟了','#3aa76d');
   es.onerror=()=>stat('連線中斷，自動重連中…','#e6b04a');

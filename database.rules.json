@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "dm": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['m', 't']) && newData.child('m').isString() && newData.child('m').val().length <= 120 && newData.child('t').val() == now"
+      }
+    }
+  }
+}
