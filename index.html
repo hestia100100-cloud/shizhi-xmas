@@ -819,14 +819,16 @@ const paint=()=>{$('dmCorner').hidden=!opt.corner;$('dmOn').checked=opt.on;$('dm
 
 /* 只認白名單裡的 emoji，其他字一律丟掉 */
 function parse(s){const out=[];let i=0;s=String(s||'');
-  while(i<s.length&&out.length<12){const m=EM.find(e=>s.startsWith(e,i));if(m){out.push(m);i+=m.length}else i++}return out}
+  while(i<s.length&&out.length<12){const m=EM.find(e=>s.startsWith(e,i));if(m){out.push(m);i+=m.length;continue}
+    const u=s.slice(i).match(/^:([a-z0-9]{1,16}):/); // 設定檔還沒更新到的新貼圖：照命名規則抓 img/emoji-代號.png
+    if(u){if(!IMG[u[0]]){IMG[u[0]]=`img/emoji-${u[1]}.png`;new Image().src=IMG[u[0]]}out.push(u[0]);i+=u[0].length}else i++}return out}
 
 /* 從底部往上慢慢飄、一邊淡出 */
 function pop(e){
   const L=$('dmLayer');if(!opt.on||L.childElementCount>=MAX_ALIVE)return;
   const s=document.createElement('div'),inner=document.createElement('i');
   const size=34+Math.random()*34, dur=4200+Math.random()*2400, rise=innerHeight*(.55+Math.random()*.3);
-  s.className='dm';s.style.left=(3+Math.random()*(IMG[e]?78:92))+'vw';s.style.fontSize=size+'px';if(IMG[e]){const im=document.createElement('img');im.src=IMG[e];im.alt='';const ra=im.naturalHeight?im.naturalWidth/im.naturalHeight:2,h=Math.min(size*1.9,size*6/ra),w=h*ra,m=innerWidth*.02;im.style.height=h+'px';im.style.display='block';inner.appendChild(im);s.style.left=(m+Math.random()*Math.max(0,innerWidth-w-m*2))+'px'}else inner.textContent=e;s.appendChild(inner);L.appendChild(s);
+  s.className='dm';s.style.left=(3+Math.random()*(IMG[e]?78:92))+'vw';s.style.fontSize=size+'px';if(IMG[e]){const im=document.createElement('img');im.onerror=()=>s.remove();im.src=IMG[e];im.alt='';const ra=im.naturalHeight?im.naturalWidth/im.naturalHeight:2,h=Math.min(size*1.9,size*6/ra),w=h*ra,m=innerWidth*.02;im.style.height=h+'px';im.style.display='block';inner.appendChild(im);s.style.left=(m+Math.random()*Math.max(0,innerWidth-w-m*2))+'px'}else inner.textContent=e;s.appendChild(inner);L.appendChild(s);
   s.animate([{transform:'translateY(0) scale(.7)',opacity:0},{transform:`translateY(${-rise*.12}px) scale(1)`,opacity:1,offset:.1},{opacity:1,offset:.5},{transform:`translateY(${-rise}px) scale(1.08)`,opacity:0}],{duration:dur,easing:'cubic-bezier(.25,.6,.35,1)',fill:'forwards'}).finished.then(()=>s.remove(),()=>s.remove());
   const sw=10+Math.random()*16;inner.animate([{transform:`translateX(${-sw}px) rotate(-8deg)`},{transform:`translateX(${sw}px) rotate(8deg)`}],{duration:1300+Math.random()*900,direction:'alternate',iterations:Infinity,easing:'ease-in-out'});
 }
