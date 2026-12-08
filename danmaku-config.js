@@ -14,6 +14,7 @@ window.DANMAKU = {
     { id: 'bjf', img: 'img/emoji-bjf.png', label: 'ㄅ級分' },
     { id: '67', img: 'img/emoji-67.png', label: '67' },
     { id: 'xmas', img: 'img/emoji-xmas.png', label: 'Merry Christmas' },
-    { id: 'want', img: 'img/emoji-want.png', label: '我想要' }
+    { id: 'want', img: 'img/emoji-want.png', label: '我想要' },
+    { id: 'biang', img: 'img/emoji-biang.png', label: '太ㄅㄧㄤˋ了吧' }
   ]
 };
