@@ -6,7 +6,7 @@
      也可以放圖片貼圖：{ id: '英文代號', img: 'img/檔名.png', label: '說明' }，傳送時用 :代號:
 */
 window.DANMAKU = {
-  firebase: '',
+  firebase: 'https://wvs-christmas-gift-exchange-default-rtdb.asia-southeast1.firebasedatabase.app',
   server: 'https://ntfy.sh',
   topic: 'shizhi-xmas-2026-ehAUelx9Hy0',
   emojis: ['🎁', '😂', '🔥', '👏', '❤️', '🤯', '🎄', '🥹',
