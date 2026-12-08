@@ -45,6 +45,7 @@ let queue=[], sending=false, lastSent=0, pauseUntil=0, total=0;
 const tok=e=>typeof e==='string'?e:`:${e.id}:`, art=e=>typeof e==='string'?e:`<img src="${e.img}" alt="">`;
 $('pad').innerHTML=D.emojis.map(e=>`<button class="e${typeof e==='string'?'':' wide'}" data-e="${tok(e)}" aria-label="丟 ${typeof e==='string'?e:(e.label||e.id)}">${art(e)}</button>`).join('');
 
+{const w=document.querySelectorAll('button.e.wide');if(w.length%2)w[w.length-1].style.gridColumn='2 / span 2'} // 單數張貼圖時，最後一張置中
 function status(t){$('status').textContent=t}
 function fly(btn,e){
   const r=btn.getBoundingClientRect(),s=document.createElement('div');
