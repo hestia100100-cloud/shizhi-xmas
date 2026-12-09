@@ -10,7 +10,9 @@
 :root{--ink:#2a2850;--rose:#c0485a;--gold:#e6b04a;--cream:#fbf5ec}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#8f89cf 0%,#b3aedd 45%,#e9c6d2 100%);min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#8f89cf 0%,#b3aedd 45%,#e9c6d2 100%)}
+html{background:#b3aedd}
+body{font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:transparent;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;user-select:none;-webkit-user-select:none}
 header{text-align:center;padding:22px 16px 6px}
 h1{margin:0;font-weight:900;font-size:28px;letter-spacing:.04em;color:#fff;text-shadow:2px 2px 0 var(--ink)}
 .sub{margin:2px 0 0;font-weight:900;color:var(--cream);font-size:15px}
@@ -50,10 +52,19 @@ let queue=[], sending=false, lastSent=0, pauseUntil=0, total=0;
 const tok=e=>typeof e==='string'?e:`:${e.id}:`, art=e=>typeof e==='string'?e:`<img src="${e.img}" alt="">`;
 $('pad').innerHTML=D.emojis.map(e=>`<button class="e${typeof e==='string'?'':' wide'}" data-e="${tok(e)}" aria-label="丟 ${typeof e==='string'?e:(e.label||e.id)}">${art(e)}</button>`).join('');
 
-function layout(){document.querySelectorAll('button.e').forEach(b=>b.style.gridColumn='');const w=document.querySelectorAll('button.e.wide');if(w.length%2)w[w.length-1].style.gridColumn='2 / span 2'} // 單數張寬貼圖時，最後一張置中
+const ORDER=[...$('pad').children]; // 照設定檔原本的順序
+function layout(){
+  // 排列：一般 emoji → 寬貼圖 → 方格貼圖；最後一排沒排滿的置中
+  const pad=$('pad'),all=ORDER;
+  const emo=all.filter(b=>!b.querySelector('img')),wide=all.filter(b=>b.classList.contains('wide')),sq=all.filter(b=>b.querySelector('img')&&!b.classList.contains('wide'));
+  [...emo,...wide,...sq].forEach(b=>{b.style.gridColumn='';pad.appendChild(b)});
+  if(wide.length%2)wide[wide.length-1].style.gridColumn='2 / span 2';
+  const k=sq.length%4;if(k===2)sq[sq.length-2].style.gridColumn='2';
+}
+// 接近正方形的貼圖（或設定 sq:true）用一般小方格，寬的才佔兩格
+const SQ=new Set(D.emojis.filter(e=>typeof e!=='string'&&e.sq).map(tok));
+document.querySelectorAll('button.e.wide').forEach(b=>{const im=b.querySelector('img');const f=()=>{if(SQ.has(b.dataset.e)||(im.naturalWidth&&im.naturalWidth/im.naturalHeight<1.05)){b.classList.remove('wide');layout()}};im.complete?f():im.addEventListener('load',f)});
 layout();
-// 接近正方形的貼圖（例如雪花、薑餅人）用一般小方格，寬的才佔兩格
-document.querySelectorAll('button.e.wide img').forEach(im=>{const f=()=>{if(im.naturalWidth&&im.naturalWidth/im.naturalHeight<1.05){im.closest('button').classList.remove('wide');layout()}};im.complete?f():im.addEventListener('load',f)});
 function status(t){$('status').textContent=t}
 function fly(btn,e){
   const r=btn.getBoundingClientRect(),s=document.createElement('div');

@@ -4,6 +4,7 @@
    - topic：ntfy.sh 上的頻道名稱（備用），取一個別人猜不到的
    - emojis：手機上能按的 emoji，也是投影頁唯一會顯示的 emoji（其他一律忽略）
      也可以放圖片貼圖：{ id: '英文代號', img: 'img/檔名.png', label: '說明' }，傳送時用 :代號:
+     手機上寬的貼圖佔兩格、方的佔一格；想強制用一格就加 sq: true
 */
 window.DANMAKU = {
   firebase: 'https://wvs-christmas-gift-exchange-default-rtdb.asia-southeast1.firebasedatabase.app',
@@ -22,6 +23,7 @@ window.DANMAKU = {
     { id: 'ding', img: 'img/emoji-ding.png', label: '頂' },
     { id: 'taiding', img: 'img/emoji-taiding.png', label: '太頂了' },
     { id: 'liuyou', img: 'img/emoji-liuyou.png', label: '留友看' },
-    { id: 'youliao', img: 'img/emoji-youliao.png', label: '有料' }
+    { id: 'youliao', img: 'img/emoji-youliao.png', label: '有料', sq: true },
+    { id: 'doll2', img: 'img/emoji-doll2.png', label: '鬥雞眼娃娃' }
   ]
 };
