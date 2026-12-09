@@ -11,6 +11,7 @@ window.DANMAKU = {
   server: 'https://ntfy.sh',
   topic: 'shizhi-xmas-2026-ehAUelx9Hy0',
   emojis: ['🎁', '😂', '🔥', '👏', '❤️', '🤯', '🎄', '🥹',
+    '💪', '🙌', '👀', '🤡', '👍', '🌝',
     { id: 'ybsg', img: 'img/emoji-ybsg.png', label: 'やばすぎ YBSG' },
     { id: 'bjf', img: 'img/emoji-bjf.png', label: 'ㄅ級分' },
     { id: '67', img: 'img/emoji-67.png', label: '67' },
