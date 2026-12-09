@@ -17,6 +17,8 @@ window.DANMAKU = {
     { id: '67', img: 'img/emoji-67.png', label: '67' },
     { id: 'xmas', img: 'img/emoji-xmas.png', label: 'Merry Christmas' },
     { id: 'want', img: 'img/emoji-want.png', label: '我想要' },
+    { id: 'xiaosi', img: 'img/emoji-xiaosi.png', label: '笑死' },
+    { id: 'shei', img: 'img/emoji-shei.png', label: '誰送的啦' },
     { id: 'biang', img: 'img/emoji-biang.png', label: '太ㄅㄧㄤˋ了吧' },
     { id: 'snow', img: 'img/emoji-snow.png', label: '雪花' },
     { id: 'ginger', img: 'img/emoji-ginger.png', label: '薑餅人' },
