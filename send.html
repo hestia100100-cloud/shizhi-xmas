@@ -17,7 +17,7 @@ header{text-align:center;padding:22px 16px 6px}
 h1{margin:0;font-weight:900;font-size:28px;letter-spacing:.04em;color:#fff;text-shadow:2px 2px 0 var(--ink)}
 .sub{margin:2px 0 0;font-weight:900;color:var(--cream);font-size:15px}
 #status{margin:10px auto 0;display:inline-block;padding:4px 14px;border-radius:99px;background:rgba(255,255,255,.75);font-weight:700;font-size:14px;min-height:28px}
-main{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px;align-content:center;max-width:520px;width:100%;margin:0 auto}
+main{flex:1;display:grid;grid-auto-flow:row dense;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px;align-content:center;max-width:520px;width:100%;margin:0 auto}
 button.e{min-width:0;aspect-ratio:1;border:3px solid var(--ink);border-radius:22px;background:var(--cream);font-size:clamp(34px,11vw,52px);line-height:1;box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .06s;padding:0;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 button.e:active,button.e.hit{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 button.e.wide{grid-column:span 2;aspect-ratio:auto;height:clamp(84px,24vw,120px);display:grid;place-items:center}
@@ -54,12 +54,11 @@ $('pad').innerHTML=D.emojis.map(e=>`<button class="e${typeof e==='string'?'':' w
 
 const ORDER=[...$('pad').children]; // 照設定檔原本的順序
 function layout(){
-  // 排列：一般 emoji → 寬貼圖 → 方格貼圖；最後一排沒排滿的置中
+  // 排列：一般 emoji → 寬貼圖 → 方格貼圖
   const pad=$('pad'),all=ORDER;
   const emo=all.filter(b=>!b.querySelector('img')),wide=all.filter(b=>b.classList.contains('wide')),sq=all.filter(b=>b.querySelector('img')&&!b.classList.contains('wide'));
   [...emo,...wide,...sq].forEach(b=>{b.style.gridColumn='';pad.appendChild(b)});
-  if(wide.length%2)wide[wide.length-1].style.gridColumn='2 / span 2';
-  const k=sq.length%4;if(k===2)sq[sq.length-2].style.gridColumn='2';
+  // 用 grid 的 dense 排列，空出來的格子會自動被後面的方格貼圖補上，不會有破洞
 }
 // 接近正方形的貼圖（或設定 sq:true）用一般小方格，寬的才佔兩格
 const SQ=new Set(D.emojis.filter(e=>typeof e!=='string'&&e.sq).map(tok));
