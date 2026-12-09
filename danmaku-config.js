@@ -18,6 +18,8 @@ window.DANMAKU = {
     { id: 'biang', img: 'img/emoji-biang.png', label: '太ㄅㄧㄤˋ了吧' },
     { id: 'snow', img: 'img/emoji-snow.png', label: '雪花' },
     { id: 'ginger', img: 'img/emoji-ginger.png', label: '薑餅人' },
-    { id: 'doll', img: 'img/emoji-doll.png', label: '傻眼娃娃' }
+    { id: 'doll', img: 'img/emoji-doll.png', label: '傻眼娃娃' },
+    { id: 'ding', img: 'img/emoji-ding.png', label: '頂' },
+    { id: 'taiding', img: 'img/emoji-taiding.png', label: '太頂了' }
   ]
 };
