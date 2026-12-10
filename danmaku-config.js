@@ -33,6 +33,7 @@ window.DANMAKU = {
     { id: 'liuyou', img: 'img/emoji-liuyou.png', label: '留友看' },
     { id: 'youliao', img: 'img/emoji-youliao.png', label: '有料', sq: true },
     { id: 'doll2', img: 'img/emoji-doll2.png', label: '鬥雞眼娃娃' },
-    { id: 'muzhong', img: 'img/emoji-muzhong.png', label: '目中無人', sq: true }
+    { id: 'muzhong', img: 'img/emoji-muzhong.png', label: '目中無人', sq: true },
+    { id: 'tango', img: 'img/emoji-tango.png', label: '請看這邊', sq: true }
   ]
 };
