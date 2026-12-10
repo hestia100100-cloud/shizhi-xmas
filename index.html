@@ -104,7 +104,7 @@ h1{margin:0;font-size:clamp(26px,3.2vw,46px);line-height:1.05;font-weight:900;le
   </div>
   <div class="left" id="left">剩餘 <b class="num" id="leftN">20</b> 份禮物</div>
   <div class="tools">
-    <button class="btn ghost" id="dmBtn">📱 彈幕</button>
+    <button class="btn ghost" id="dmBtn">📱 emoji</button>
     <button class="btn ghost" id="muteBtn" aria-pressed="false">🔊 音效開</button>
     <button class="btn ghost" id="logBtn" aria-expanded="false">抽籤紀錄</button>
     <button class="btn ghost" id="setBtn">主持人設定</button>
@@ -135,7 +135,7 @@ main{padding:4px max(2vw,12px) 40px}
 </style>
 <div id="logBox" hidden><ol id="logList"></ol><p class="empty" id="logEmpty">還沒有人抽。</p></div>
 <main>
-  <p class="alldone" id="allDone" hidden>禮物全部抽完！聖誕快樂 🎄</p>
+  <p class="alldone" id="allDone" hidden>禮物全部抽完！聖誕快樂 🎄 <button class="btn gold" id="emoStatsBtn2">📊 emoji 成績單</button></p>
   <div id="wall" aria-label="禮物卡片牆"></div>
 </main>
 
@@ -773,11 +773,11 @@ else{
     runShow({fromEl:null,face:faceHTML(i),num:d.num,clip:d.clip,test:false,instant:true});
   }
 }
-window.__sz={get state(){return state},yt,draw,testClip};
+window.__sz={get state(){return state},yt,draw,testClip,faceHTML};
 }
 </script>
 
-<!-- ================= 即時 emoji 彈幕 ================= -->
+<!-- ================= 即時 emoji ================= -->
 <style>
 #dmLayer{position:fixed;inset:0;z-index:75;pointer-events:none;overflow:hidden}
 .dm{position:absolute;bottom:-80px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 3px 6px rgba(20,15,50,.35));will-change:transform,opacity}
@@ -793,21 +793,53 @@ window.__sz={get state(){return state},yt,draw,testClip};
 #dmQR .opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
 #dmQR .opts input{width:20px;height:20px}
 #dmDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#999;margin-right:6px;vertical-align:middle}
+#emoStats{background:rgba(40,32,90,.35);backdrop-filter:none}
+#emoStats .panel{width:min(980px,100%);text-align:center;padding:clamp(18px,2.4vw,30px)}
+#emoStats h2{font-size:clamp(26px,3vw,40px);margin:0 0 6px}
+#emoStats h3{margin:0 0 8px;font-size:clamp(18px,2vw,24px)}
+.es-total{font-weight:900;font-size:clamp(20px,2.2vw,28px);margin-bottom:14px}
+.es-total b{font-family:"Archivo Black",sans-serif;font-size:clamp(54px,6.5vw,88px);line-height:1;color:var(--rose);margin:0 .18em;vertical-align:-.12em}
+.es-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(14px,2.4vw,30px);align-items:start}
+.es-grid>section{background:#fff;border-radius:18px;padding:14px 12px}
+@media (max-width:760px){.es-grid{grid-template-columns:1fr}}
+.es-top{display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,2vw,26px)}
+.es-pod{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;min-width:0}
+.es-pod .m{font-size:clamp(24px,2.6vw,34px)}
+.es-pod .a{height:clamp(64px,7.5vw,100px);display:grid;place-items:center}
+.es-pod.p0 .a{height:clamp(84px,10vw,130px)}
+.es-pod .a img{max-height:100%;max-width:clamp(90px,11vw,160px)}
+.es-pod .ej{font-size:clamp(54px,6.5vw,88px);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.es-pod.p0 .ej{font-size:clamp(72px,8.5vw,116px)}
+.es-pod .c{font-size:clamp(16px,1.8vw,22px)}
+.es-hot{display:flex;justify-content:center;align-items:center;gap:16px;text-align:left}
+.es-card{width:clamp(96px,11vw,140px);flex:none;pointer-events:none}
+.es-hl{font-weight:900;font-size:clamp(20px,2.2vw,28px);line-height:1.3}.es-hl b{color:var(--rose)}
+.es-sub{font-weight:700;font-size:clamp(15px,1.6vw,20px);margin-top:6px}.es-sub b{color:var(--rose);font-size:1.3em}
+.es-empty{font-weight:700;font-size:20px}
+.alldone .btn{vertical-align:middle;margin-left:10px}
 </style>
 <div id="dmLayer" aria-hidden="true"></div>
-<div id="dmCorner" title="點一下放大"><img src="img/qr-send.png" alt="掃 QR code 丟 emoji 彈幕"><b>掃我丟 emoji</b></div>
+<div id="dmCorner" title="點一下放大"><img src="img/qr-send.png" alt="掃 QR code 丟 emoji"><b>掃我丟 emoji</b></div>
 <div class="overlay" id="dmQR" hidden>
   <div class="panel" role="dialog" aria-labelledby="dmT">
     <h2 id="dmT">掃 QR code 丟 emoji 🎉</h2>
-    <img class="qr" src="img/qr-send.png" alt="QR code：開啟丟彈幕的手機頁">
+    <img class="qr" src="img/qr-send.png" alt="QR code：開啟丟 emoji 的手機頁">
     <p class="url">hestia100100-cloud.github.io/shizhi-xmas/send.html</p>
     <p class="small"><span id="dmDot"></span><span id="dmStat">連線中…</span></p>
     <div class="opts">
-      <label><input type="checkbox" id="dmOn"> 顯示彈幕</label>
+      <label><input type="checkbox" id="dmOn"> 顯示 emoji</label>
       <label><input type="checkbox" id="dmCornerOn"> 角落常駐小 QR</label>
       <button class="btn" id="dmTest">本機試丟一下</button>
+      <button class="btn" id="emoStatsBtn">📊 emoji 成績單</button>
     </div>
     <div class="row" style="justify-content:center"><button class="btn gold" id="dmClose">完成</button></div>
+  </div>
+</div>
+<div class="overlay" id="emoStats" hidden>
+  <div class="panel" role="dialog" aria-labelledby="esT">
+    <h2 id="esT">🎉 今晚的 emoji 成績單</h2>
+    <div id="esBody"></div>
+    <div class="row" style="justify-content:center"><button class="btn gold" id="esClose">完成</button></div>
   </div>
 </div>
 <script src="danmaku-config.js"></script>
@@ -842,7 +874,7 @@ function burst(list){list.forEach((e,k)=>setTimeout(()=>pop(e),k*130+Math.random
 /* 接收：ntfy.sh 的 SSE 串流（EventSource 斷線會自己重連） */
 function stat(t,c){$('dmStat').textContent=t;$('dmDot').style.background=c}
 function listen(){
-  if(!window.EventSource){stat('這個瀏覽器不支援即時彈幕','#c0485a');return}
+  if(!window.EventSource){stat('這個瀏覽器不支援即時 emoji','#c0485a');return}
   const FB=(D.firebase||'').replace(/\/+$/,'');
   if(FB){ /* Firebase Realtime Database：REST 串流，put/patch 事件 */
     const es=new EventSource(`${FB}/dm.json`);
@@ -850,15 +882,15 @@ function listen(){
     es.onerror=()=>stat('連線中斷，自動重連中…','#e6b04a');
     es.addEventListener('put',ev=>{try{const d=JSON.parse(ev.data);
       if(d.path==='/')return; /* 一連上時收到的是舊資料，跳過 */
-      if(d.data&&d.data.m)burst(parse(d.data.m))}catch(e){}});
+      if(d.data&&d.data.m)recv(parse(d.data.m))}catch(e){}});
     es.addEventListener('cancel',()=>stat('資料庫拒絕讀取，請檢查規則','#c0485a'));
     return;
   }
-  if(!D.topic){stat('還沒設定彈幕頻道','#c0485a');return}
+  if(!D.topic){stat('還沒設定 emoji 頻道','#c0485a');return}
   const es=new EventSource(`${D.server}/${D.topic}/sse`);
   es.onopen=()=>stat('已連線，可以開始丟了','#3aa76d');
   es.onerror=()=>stat('連線中斷，自動重連中…','#e6b04a');
-  es.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.event==='message')burst(parse(d.message))}catch(e){}};
+  es.onmessage=ev=>{try{const d=JSON.parse(ev.data);if(d.event==='message')recv(parse(d.message))}catch(e){}};
 }
 
 $('dmBtn').onclick=()=>{paint();$('dmQR').hidden=false};
@@ -869,7 +901,51 @@ $('dmCornerOn').onchange=e=>{opt.corner=e.target.checked;save();paint()};
 $('dmTest').onclick=()=>burst(Array.from({length:10},()=>EM[Math.floor(Math.random()*EM.length)]));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dmQR').hidden=true});
 paint();listen();
-window.__dm={pop,burst,parse};
+/* ---------- emoji 統計 ----------
+   每收到一包就記：總數、每種 emoji 的次數、當下正在播哪張卡（試播、本機試丟不算）。
+   存在這台電腦的瀏覽器裡，重新整理不會不見；按「重開一局」後自動歸零。 */
+const SKEY='sz-xmas-emo';
+let S=null;
+function gid(){const s=window.__sz&&__sz.state;return s?s.created||0:0}
+function stats(){
+  if(S&&S.gid===gid())return S;
+  try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){S=null}
+  if(!S||S.gid!==gid())S={gid:gid(),total:0,by:{},cards:{}};
+  return S;
+}
+let saveT=0;function saveStats(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}},400)}
+function nowCard(){
+  const s=window.__sz&&__sz.state,st=document.getElementById('stage');
+  return s&&s.pending!=null&&st&&st.classList.contains('on')&&!st.dataset.test?s.pending:null;
+}
+function recv(list){
+  if(list.length){const s=stats(),c=nowCard();
+    list.forEach(e=>{s.total++;s.by[e]=(s.by[e]||0)+1;if(c!=null)s.cards[c]=(s.cards[c]||0)+1});saveStats()}
+  burst(list);
+}
+const art=e=>IMG[e]?`<img src="${IMG[e]}" alt="">`:`<span class="ej">${e}</span>`;
+function showStats(){
+  const s=stats(),st=window.__sz&&__sz.state,el=$('esBody');
+  if(!s.total){el.innerHTML='<p class="es-empty">還沒有人丟 emoji，掃 QR code 開始丟吧！</p>';$('emoStats').hidden=false;return}
+  const top=Object.entries(s.by).sort((a,b)=>b[1]-a[1]).slice(0,3),medal=['🥇','🥈','🥉'];
+  const hot=Object.entries(s.cards).sort((a,b)=>b[1]-a[1])[0];
+  let hotHTML='';
+  if(hot&&st){const i=+hot[0],d=st.drawn[i];
+    hotHTML=`<h3>🔥 最嗨的一張卡</h3><div class="es-hot"><div class="card es-card" style="--cw:120px">${__sz.faceHTML(i,'es')}</div>
+      <div><div class="es-hl">第 ${i+1} 張卡${d?`<br>揭曉 <b>${String(d.num).padStart(2,'0')}</b> 號禮物`:''}</div><div class="es-sub">播放時全場丟了 <b>${hot[1]}</b> 個 emoji</div></div></div>`}
+  el.innerHTML=`<div class="es-total">全場一共丟了<b>${s.total.toLocaleString()}</b>個 emoji</div>
+    <div class="es-grid"><section><h3>🏆 最受歡迎前三名</h3><div class="es-top">${top.map(([e,n],k)=>`<div class="es-pod p${k}"><div class="m">${medal[k]}</div><div class="a">${art(e)}</div><div class="c">${n} 次</div></div>`).join('')}</div></section>${hotHTML?`<section>${hotHTML}</section>`:''}</div>`;
+  $('emoStats').hidden=false;
+  if(opt.on)burst(top.flatMap(([e])=>[e,e,e,e]));
+}
+$('emoStatsBtn').onclick=()=>{$('dmQR').hidden=true;showStats()};
+$('emoStatsBtn2').onclick=showStats;
+$('esClose').onclick=()=>{$('emoStats').hidden=true};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('emoStats').hidden=true});
+/* 最後一份禮物抽完、關掉揭曉畫面時，自動跳出成績單 */
+{const ad=$('allDone');let was=ad.hidden;
+ new MutationObserver(()=>{if(was&&!ad.hidden&&stats().total)setTimeout(showStats,900);was=ad.hidden}).observe(ad,{attributes:true,attributeFilter:['hidden']});}
+window.__dm={pop,burst,parse,recv,stats,showStats};
 }
 </script>
 

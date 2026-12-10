@@ -1,4 +1,4 @@
-/* 彈幕設定：投影頁（index.html）和手機頁（send.html）共用
+/* emoji 設定：投影頁（index.html）和手機頁（send.html）共用
    - firebase：Firebase Realtime Database 的網址（https://xxx.firebasedatabase.app）
      有填就走 Firebase（不怕塞車）；留空就退回 ntfy.sh
    - topic：ntfy.sh 上的頻道名稱（備用），取一個別人猜不到的
